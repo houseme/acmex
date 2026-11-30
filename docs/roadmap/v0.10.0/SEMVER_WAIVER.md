@@ -83,6 +83,11 @@ must pass or have an explicit release-manager waiver"——以下逐项给出 wa
   accounturi}`（T05 多 CA/多账户挑战）、`Dns01Config.propagation`（v0.10.0 **T16** DNS 传播策略）。
 - 理由：全部为 `#[serde(default)]` 的新配置面（项目红线"New public fields must be #[serde(default)]"），
   仅破坏对结构体的穷举字面量构造；配置文件消费者不受影响。waiver。
+- 代理配置（#171）：`AcmeSettings.proxy` 由 `18eac8b` 引入，`AcmeConfig.proxy` 由 `c6147a1` 引入。
+  两者均为 `Option<ProxySettings>`，用于将 `[acme.proxy]` 传入 ACME 出站客户端。`AcmeSettings.proxy`
+  使用 `#[serde(default)]`，已有 TOML 省略该段时仍以 `None` 加载。Rust 调用方使用旧结构体字面量时可补上
+  `proxy: None`。也可通过 `AcmeSettings::default()` 或 `AcmeConfig::new(...)` 获得默认配置，再按需设置代理。
+  代理用法见 [代理配置说明](../../PROXY_SUPPORT_ZH.md)。
 
 ### 12. auto_trait_impl_removed — `RedisStorage` 不再实现 `UnwindSafe/RefUnwindSafe`（特征变更）
 - `src/storage/redis.rs:15`：`manager: OnceCell<redis::aio::ConnectionManager>` 取代每操作建连；

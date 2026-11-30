@@ -18,7 +18,9 @@ enum acmex::certificate::OcspStatus
 enum acmex::certificate::ocsp::OcspStatus
 feature cli in the package's Cargo.toml
 feature metrics in the package's Cargo.toml
+field AcmeConfig.proxy
 field AcmeSettings.identifier_types
+field AcmeSettings.proxy
 field AcmeSettings.skip_certificate_trust_check
 field AcmeSettings.trust_anchor_pem_files
 field AppState.account_application

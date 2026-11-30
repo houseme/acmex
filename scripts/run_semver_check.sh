@@ -22,19 +22,26 @@ elif [[ -n "${ACMEX_SEMVER_BASELINE_VERSION:-}" ]]; then
 fi
 
 waiver_file="docs/roadmap/v0.10.0/semver-waiver-accepted.txt"
-output=$(set +e; cargo "${args[@]}" 2>&1; status=$?; printf 'SEMVER_EXIT=%s' "$status")
-status=$(printf '%s' "$output" | sed -n 's/^SEMVER_EXIT=//p' | tail -1)
-printf '%s\n' "$output" | grep -v '^SEMVER_EXIT=' || true
-
-if [[ "$status" == "0" ]]; then
+if output=$(cargo "${args[@]}" 2>&1); then
+  printf '%s\n' "$output"
   echo "semver gate passed with no breaking changes"
   exit 0
+else
+  status=$?
+fi
+printf '%s\n' "$output"
+
+# A tool error can exit before reporting any API differences.
+items=$(printf '%s\n' "$output" | awk '/Failed in:/{capture=1; next} /^$/{capture=0} capture' | sed '/^[[:space:]]*$/d')
+if [[ -z "$items" ]]; then
+  echo "semver gate FAILED: cargo-semver-checks exited $status without reporting failed API items" >&2
+  exit "$status"
 fi
 
 if [[ "${ACMEX_SEMVER_WRITE_WAIVER:-}" == "1" ]]; then
   # Deliberate regeneration (see the accepted list header): captures the
   # current failure signatures as the new accepted baseline.
-  items=$(printf '%s\n' "$output" | awk '/Failed in:/{capture=1; next} /^$/{capture=0} capture' | sed '/^[[:space:]]*$/d' | sed -E 's/,? (previously )?in (file )?[^ ]+:[0-9]+$//' | sort -u)
+  items=$(printf '%s\n' "$items" | sed -E 's/,? (previously )?in (file )?[^ ]+:[0-9]+$//' | sort -u)
   {
     printf '# Accepted public-API breaking changes vs the published acmex 0.8.0.\n'
     printf '# One fixed-string signature per line, matched against every failing item\n'
@@ -48,9 +55,7 @@ if [[ "${ACMEX_SEMVER_WRITE_WAIVER:-}" == "1" ]]; then
   exit 0
 fi
 
-# Collect the failing item lines ("Failed in:" blocks).
-items=$(printf '%s\n' "$output" | awk '/Failed in:/{capture=1; next} /^$/{capture=0} capture' | sed '/^[[:space:]]*$/d')
-total=$(printf '%s\n' "$items" | grep -c . || true)
+total=$(printf '%s\n' "$items" | grep -c .)
 
 unexpected=0
 while IFS= read -r line; do
