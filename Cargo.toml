@@ -24,15 +24,15 @@ reqwest = { version = "0.13.5", features = ["json", "gzip", "query", "form", "bl
 urlencoding = "2.1.3"
 
 # Cryptography & Security
-rcgen = { version = "0.14.10", features = ["crypto", "aws_lc_rs", "pem"], default-features = false }
+rcgen = { version = "0.14.11", features = ["crypto", "aws_lc_rs", "pem"], default-features = false }
 x509-parser = { version = "0.18", features = ["verify-aws"] }
 pem = "4.0.0"
 base64 = "0.23.1"
 hex = "0.4"
 hmac = { version = "0.13.0" }
 sha1 = "0.11.0"
-sha2 = "0.11.2"
-rustls = { version = "0.23.46", default-features = false, features = ["logging", "std", "tls12"] }
+sha2 = "0.11.3"
+rustls = { version = "0.23.48", default-features = false, features = ["logging", "std", "tls12"] }
 tokio-rustls = "0.26.6"
 
 # Serialization & Configuration
@@ -55,7 +55,7 @@ idna = "1.1.0"
 
 # Utilities
 clap = { version = "4.6", features = ["derive"] }
-jiff = { version = "1.0.3", features = ["serde"] }
+jiff = { version = "1.1.0", features = ["serde"] }
 rand = "0.10.4"
 regex = "1.13.2"
 

@@ -6,7 +6,7 @@ use std::sync::{Arc, RwLock as StdRwLock, RwLockReadGuard, RwLockWriteGuard};
 use std::time::Duration;
 
 use async_trait::async_trait;
-use rcgen::{CertificateParams, CustomExtension, KeyPair, SanType};
+use rcgen::{CertificateParams, CustomExtension, KeyPair, PKCS_ECDSA_P256_SHA256, SanType};
 use rustls::ServerConfig;
 use rustls::crypto::CryptoProvider;
 use rustls::pki_types::{CertificateDer, PrivateKeyDer};
@@ -134,7 +134,7 @@ pub fn build_tls_alpn_validation_cert(
         .custom_extensions
         .push(CustomExtension::new_acme_identifier(&acme_identifier));
 
-    let key_pair = KeyPair::generate()
+    let key_pair = KeyPair::generate_for(&PKCS_ECDSA_P256_SHA256)
         .map_err(|err| AcmeError::crypto(format!("generate TLS-ALPN-01 key: {err}")))?;
     let cert = params
         .self_signed(&key_pair)
@@ -782,6 +782,15 @@ mod tests {
         assert_eq!(validation.sni, "www.example.com");
 
         let (_, cert) = X509Certificate::from_der(&validation.certificate_der).unwrap();
+        let curve = cert
+            .public_key()
+            .algorithm
+            .parameters
+            .as_ref()
+            .expect("TLS-ALPN key has a named curve")
+            .as_oid()
+            .unwrap();
+        assert_eq!(curve, x509_parser::oid_registry::OID_EC_P256);
         let san = cert.subject_alternative_name().unwrap().unwrap();
         assert_eq!(
             san.value.general_names,
