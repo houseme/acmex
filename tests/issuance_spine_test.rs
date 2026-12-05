@@ -2326,10 +2326,10 @@ async fn advertised_profile_flows_through_issuance() {
     cleanup_dir(&fixture.key_store_dir);
 }
 
-/// Generates an external key pair and the matching PEM CSR, exactly like an
-/// upstream key holder would: the private key never enters AcmeX.
+/// Generates an external P-256 key pair and matching PEM CSR for the default
+/// key policy. The private key never enters AcmeX.
 fn external_key_and_csr(domain: &str) -> (rcgen::KeyPair, String) {
-    let key = rcgen::KeyPair::generate().unwrap();
+    let key = rcgen::KeyPair::generate_for(&rcgen::PKCS_ECDSA_P256_SHA256).unwrap();
     let params = rcgen::CertificateParams::new(vec![domain.to_string()]).unwrap();
     let csr = params.serialize_request(&key).unwrap().pem().unwrap();
     (key, csr)

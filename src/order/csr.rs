@@ -1,7 +1,7 @@
 /// Certificate Signing Request (CSR) generation
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 
-use rcgen::{CertificateParams, KeyPair, SanType};
+use rcgen::{CertificateParams, KeyPair, PKCS_ECDSA_P256_SHA256, SanType};
 use x509_parser::prelude::*;
 
 use crate::domain::{DnsIdentifier, Identifier};
@@ -45,7 +45,7 @@ impl CsrGenerator {
         let key_pair = match self.private_key.as_ref() {
             Some(key) => key,
             None => {
-                generated_key = KeyPair::generate()
+                generated_key = KeyPair::generate_for(&PKCS_ECDSA_P256_SHA256)
                     .map_err(|err| AcmeError::crypto(format!("generate CSR key: {err}")))?;
                 &generated_key
             }
@@ -81,7 +81,7 @@ impl CsrGenerator {
     pub fn generate_for_identifiers_with_key(
         identifiers: Vec<Identifier>,
     ) -> Result<(Vec<u8>, KeyPair, String)> {
-        let key_pair = KeyPair::generate()
+        let key_pair = KeyPair::generate_for(&PKCS_ECDSA_P256_SHA256)
             .map_err(|err| AcmeError::crypto(format!("generate CSR key: {err}")))?;
         let params = certificate_params_for_identifiers(&identifiers)?;
         let csr = params
@@ -212,7 +212,11 @@ mod tests {
     fn test_csr_generation() {
         let generator = CsrGenerator::new(vec!["example.com".to_string()]);
         let (csr_der, private_key_pem) = generator.generate().unwrap();
-        assert!(!csr_der.is_empty());
+        let (_, csr) = X509CertificationRequest::from_der(&csr_der).unwrap();
+        assert_eq!(
+            csr.signature_algorithm.algorithm,
+            x509_parser::oid_registry::OID_SIG_ECDSA_WITH_SHA256
+        );
         assert!(private_key_pem.contains("BEGIN PRIVATE KEY"));
     }
 

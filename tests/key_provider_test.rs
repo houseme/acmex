@@ -6,7 +6,7 @@ use acmex::{
     KeyManagementMode, KeyPolicy, KeyProvider, KeyRef, SoftwareKeyProvider,
     repository::FileSecretStore,
 };
-use rcgen::{CertificateParams, KeyPair};
+use rcgen::{CertificateParams, KeyPair, PKCS_ECDSA_P256_SHA256};
 
 #[tokio::test]
 async fn key_provider_managed_key_creates_csr_and_public_key() {
@@ -168,11 +168,12 @@ async fn external_csr_rejects_san_mismatch() {
         })
         .await;
 
-    assert!(result.is_err());
+    let error = result.expect_err("reject external CSR with mismatched SANs");
+    assert!(error.to_string().contains("SAN mismatch"), "{error}");
 }
 
 fn signed_csr(identifiers: &IdentifierSet) -> Vec<u8> {
-    let key = KeyPair::generate().unwrap();
+    let key = KeyPair::generate_for(&PKCS_ECDSA_P256_SHA256).unwrap();
     let mut params = CertificateParams::default();
     params.subject_alt_names = identifiers
         .iter()

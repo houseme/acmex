@@ -2,19 +2,19 @@
 /// This module provides a wrapper around cryptographic key pairs used for
 /// ACME account identification and request signing.
 use crate::error::Result;
-use rcgen::KeyPair as RcgenKeyPair;
+use rcgen::{KeyPair as RcgenKeyPair, PKCS_ECDSA_P256_SHA256};
 use std::fs;
 use std::path::Path;
 
-/// A wrapper for cryptographic key pairs (primarily Ed25519).
+/// A wrapper for cryptographic key pairs.
 /// This structure is used to sign ACME requests and identify the account.
 pub struct KeyPair(pub RcgenKeyPair);
 
 impl KeyPair {
-    /// Generates a new random Ed25519 key pair.
+    /// Generates a new random ECDSA P-256 key pair.
     pub fn generate() -> Result<Self> {
-        tracing::debug!("Generating new Ed25519 key pair");
-        let key_pair = RcgenKeyPair::generate().map_err(|e| {
+        tracing::debug!("Generating new ECDSA P-256 key pair");
+        let key_pair = RcgenKeyPair::generate_for(&PKCS_ECDSA_P256_SHA256).map_err(|e| {
             tracing::error!("Failed to generate key pair: {}", e);
             crate::error::AcmeError::crypto(format!("Failed to generate key pair: {}", e))
         })?;
@@ -70,9 +70,9 @@ mod tests {
     use super::*;
 
     #[test]
-    fn test_generate_keypair() {
-        let keypair = KeyPair::generate();
-        assert!(keypair.is_ok());
+    fn generate_keypair_uses_p256() {
+        let keypair = KeyPair::generate().expect("generate default key pair");
+        assert_eq!(keypair.0.algorithm(), &PKCS_ECDSA_P256_SHA256);
     }
 
     #[test]
