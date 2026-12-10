@@ -19,7 +19,9 @@ async-trait = "0.1.92"
 
 # Web & API Server
 axum = { version = "0.8.9", features = ["macros"] }
-reqwest = { version = "0.13.5", features = ["json", "gzip", "query", "form", "blocking", "socks"] }
+reqwest = { version = "0.13.5", default-features = false, features = [
+  "rustls", "charset", "http2", "system-proxy", "json", "gzip", "query", "form", "blocking", "socks",
+] }
 urlencoding = "2.1.3"
 
 # Cryptography & Security
@@ -31,8 +33,8 @@ hex = "0.4"
 hmac = { version = "0.13.0" }
 sha1 = "0.11.0"
 sha2 = "0.11.3"
-rustls = { version = "0.23.48", default-features = false, features = ["logging", "std", "tls12"] }
-tokio-rustls = "0.26.6"
+rustls = { version = "0.23.48", default-features = false, features = ["aws_lc_rs", "logging", "std", "tls12"] }
+tokio-rustls = { version = "0.26.6", default-features = false, features = ["aws_lc_rs", "logging", "tls12"] }
 
 # Serialization & Configuration
 serde = { version = "1.0.230", features = ["derive"] }

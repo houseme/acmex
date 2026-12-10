@@ -58,6 +58,7 @@ features = ["dns-cloudflare", "redis"]
 Available features:
 
 - **Crypto**: `aws-lc-rs` (enabled by default)
+- **TLS**: Rustls with AWS-LC as the bundled provider
 - **Storage**: `redis`
 - **DNS Providers**: `dns-cloudflare`, `dns-route53`, `dns-alibaba`, `dns-azure`, `dns-google`, `dns-huawei`,
   `dns-tencent`, etc.

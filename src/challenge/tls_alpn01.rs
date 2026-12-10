@@ -8,7 +8,7 @@ use std::time::Duration;
 use async_trait::async_trait;
 use rcgen::{CertificateParams, CustomExtension, KeyPair, PKCS_ECDSA_P256_SHA256, SanType};
 use rustls::ServerConfig;
-use rustls::crypto::CryptoProvider;
+use rustls::crypto::aws_lc_rs;
 use rustls::pki_types::{CertificateDer, PrivateKeyDer};
 use rustls::server::{ClientHello, ResolvesServerCert};
 use rustls::sign::{CertifiedKey, SingleCertAndKey};
@@ -164,17 +164,6 @@ fn rustls_validation_material(
     Ok((vec![CertificateDer::from(certificate_der.to_vec())], key))
 }
 
-/// Returns the process-default rustls crypto provider.
-///
-/// Every TLS assembly in this module calls `ServerConfig::builder()` first,
-/// which lazily installs the process default, so this only fails if that
-/// never happened.
-fn active_crypto_provider() -> Result<&'static CryptoProvider> {
-    CryptoProvider::get_default()
-        .map(|provider| provider.as_ref())
-        .ok_or_else(|| AcmeError::crypto("no rustls CryptoProvider for TLS-ALPN-01 keys"))
-}
-
 /// Builds rustls signing material for DER validation certificate parts.
 ///
 /// `CertifiedKey::from_der` is deliberately avoided: its consistency check
@@ -184,9 +173,8 @@ fn validation_certified_key(
     certificate_der: &[u8],
     private_key_der: &[u8],
 ) -> Result<Arc<CertifiedKey>> {
-    let provider = active_crypto_provider()?;
     let (certs, key) = rustls_validation_material(certificate_der, private_key_der)?;
-    let signing_key = provider
+    let signing_key = aws_lc_rs::default_provider()
         .key_provider
         .load_private_key(key)
         .map_err(|err| AcmeError::crypto(format!("invalid TLS-ALPN-01 validation key: {err}")))?;
@@ -408,10 +396,11 @@ impl LocalTlsListener {
             AcmeError::transport(format!("read TLS-ALPN-01 local address: {err}"))
         })?;
 
-        // `ServerConfig::builder` lazily installs the process default crypto
-        // provider, which `validation_certified_key` reads back afterwards.
         let table = Arc::new(StdRwLock::new(TlsRouteTable::default()));
-        let mut config = ServerConfig::builder()
+        let provider = Arc::new(aws_lc_rs::default_provider());
+        let mut config = ServerConfig::builder_with_provider(provider)
+            .with_safe_default_protocol_versions()
+            .map_err(|err| AcmeError::crypto(format!("configure TLS-ALPN-01 protocols: {err}")))?
             .with_no_client_auth()
             .with_cert_resolver(Arc::new(SniCertResolver {
                 table: Arc::clone(&table),
@@ -606,12 +595,12 @@ impl TlsAlpn01Solver {
 
     async fn start_server(&self, identifier: Identifier, key_authorization: String) -> Result<()> {
         let validation = build_tls_alpn_validation_cert(&identifier, &key_authorization)?;
-        // `ServerConfig::builder` lazily installs the process default crypto
-        // provider, which `validation_certified_key` reads back afterwards.
-        let builder = ServerConfig::builder();
         let certified_key =
             validation_certified_key(&validation.certificate_der, &validation.private_key_der)?;
-        let mut config = builder
+        let provider = Arc::new(aws_lc_rs::default_provider());
+        let mut config = ServerConfig::builder_with_provider(provider)
+            .with_safe_default_protocol_versions()
+            .map_err(|err| AcmeError::crypto(format!("configure TLS-ALPN-01 protocols: {err}")))?
             .with_no_client_auth()
             .with_cert_resolver(Arc::new(SingleCertAndKey::from(certified_key)));
         config.alpn_protocols = vec![ACME_TLS_ALPN_PROTOCOL.to_vec()];
