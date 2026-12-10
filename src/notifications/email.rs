@@ -691,7 +691,10 @@ impl EmailNotifier {
                 self.settings.tls_mode
             )));
         }
-        let config = rustls::ClientConfig::builder()
+        let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
+        let config = rustls::ClientConfig::builder_with_provider(provider)
+            .with_safe_default_protocol_versions()
+            .map_err(|err| AcmeError::crypto(format!("configure SMTP TLS protocols: {err}")))?
             .with_root_certificates(roots)
             .with_no_client_auth();
         Ok(TlsConnector::from(Arc::new(config)))
