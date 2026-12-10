@@ -2,8 +2,7 @@
 name = "acmex"
 version = "0.8.0"
 edition = "2024"
-rust-version = "1.97.1"
-description = "AcmeX: High-performance, extensible ACME v2 (RFC 8555) client and server in Rust, supporting multiple DNS providers, storage backends, and crypto libraries."
+description = "AcmeX: High-performance, extensible ACME v2 (RFC 8555) client and server in Rust, supporting multiple DNS providers and storage backends."
 license = "MIT OR Apache-2.0"
 authors = ["houseme <housemecn@gmail.com>"]
 homepage = "https://houseme.github.io/acmex"
@@ -64,9 +63,8 @@ thiserror = "2.0.21"
 
 # --- Optional Dependencies & Feature-gated Backends ---
 
-# Crypto Backends
+# Crypto Backend
 aws-lc-rs = { version = "1.19.0", optional = true, features = ["fips"] }
-ring = { version = "0.17.14", optional = true }
 
 # AWS Route53 Support
 aws-config = { version = "1.14.0", optional = true, default-features = false, features = [
@@ -95,7 +93,6 @@ redis = { version = "1.8.4", features = ["tokio-comp", "connection-manager", "ai
 [features]
 default = ["aws-lc-rs"]
 aws-lc-rs = ["dep:aws-lc-rs"]
-ring-crypto = ["dep:ring"]
 redis = ["dep:redis"]
 google-ca = []
 zerossl-ca = []

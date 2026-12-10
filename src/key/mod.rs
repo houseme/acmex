@@ -581,19 +581,10 @@ fn verify_ecdsa_sha512_signature(tbs: &[u8], public_key: &[u8], signature: &[u8]
         .map_err(|_| AcmeError::crypto("invalid ECDSA-with-SHA512 signature"))
 }
 
-#[cfg(all(feature = "ring-crypto", not(feature = "aws-lc-rs")))]
-fn verify_ecdsa_sha512_signature(_tbs: &[u8], _public_key: &[u8], _signature: &[u8]) -> Result<()> {
-    // ring 0.17 does not expose an ASN.1 P-521 verifier.
-    Err(AcmeError::crypto(
-        "ECDSA P-521 CSR signature verification is not supported by the `ring-crypto` backend",
-    ))
-}
-
-#[cfg(not(any(feature = "aws-lc-rs", feature = "ring-crypto")))]
+#[cfg(not(feature = "aws-lc-rs"))]
 fn verify_ecdsa_sha512_signature(_tbs: &[u8], _public_key: &[u8], _signature: &[u8]) -> Result<()> {
     Err(AcmeError::crypto(
-        "ECDSA-with-SHA512 CSR signature verification requires the `aws-lc-rs` or \
-         `ring-crypto` feature",
+        "ECDSA-with-SHA512 CSR signature verification requires the `aws-lc-rs` feature",
     ))
 }
 

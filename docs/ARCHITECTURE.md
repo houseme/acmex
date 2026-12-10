@@ -321,7 +321,6 @@ default = ["aws-lc-rs"]
 
 # 加密后端
 aws-lc-rs = ["dep:aws-lc-rs"]
-ring-crypto = ["dep:ring"]
 
 # 存储后端
 redis = ["dep:redis"]

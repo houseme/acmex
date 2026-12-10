@@ -141,6 +141,11 @@ must call out any unverified external evidence.
 
 ### Removed
 
+- The `ring-crypto` feature and direct `ring` dependency. Use the default
+  `aws-lc-rs` backend or enable `aws-lc-rs` explicitly in builds that disable
+  default features. Existing encrypted storage records use the same format.
+- The `rust-version` declaration. CI validates the committed lockfile on
+  stable and nightly Rust with all features and without default features.
 - The no-op `metrics` and `cli` Cargo features. Neither gated any code —
   `prometheus` and `clap` are unconditional dependencies — so enabling them
   produced builds identical to the defaults. Users passing these flags can
@@ -152,9 +157,8 @@ must call out any unverified external evidence.
 ### Fixed
 
 - `cargo check --no-default-features` (and therefore the feature-matrix
-  release gate) failed to compile: the `not(any(aws-lc-rs, ring-crypto))`
-  fallback of ECDSA chain verification referenced `mismatch`, a helper that
-  only exists under the `aws-lc-rs` cfg.
+  release gate) failed to compile because the ECDSA chain verification
+  fallback referenced a helper that requires `aws-lc-rs`.
 - The terminal `VALIDATION_CHALLENGE_INCOMPATIBLE` error now carries the CA's
   challenge problem summary, our challenge type/URL, and every offered
   challenge's status; previously the CA's failure reason was stored only in
@@ -166,7 +170,7 @@ must call out any unverified external evidence.
   issuance against a live CA possible end to end (proven by the now-green
   Pebble L4 gate).
 - Certificate chain verification supports ECDSA (P-256/384/521) signatures
-  via aws-lc-rs or ring, in addition to RSA; Pebble and Let's Encrypt issue
+  via aws-lc-rs, in addition to RSA. Pebble and Let's Encrypt issue
   ECDSA chains by default.
 - Challenge acknowledgement tolerates challenges the CA already validated
   (proactive validation), and unknown challenge types advertised by a CA no

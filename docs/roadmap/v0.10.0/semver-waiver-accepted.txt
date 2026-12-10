@@ -18,6 +18,7 @@ enum acmex::certificate::OcspStatus
 enum acmex::certificate::ocsp::OcspStatus
 feature cli in the package's Cargo.toml
 feature metrics in the package's Cargo.toml
+feature ring-crypto in the package's Cargo.toml
 field AcmeConfig.proxy
 field AcmeSettings.identifier_types
 field AcmeSettings.proxy

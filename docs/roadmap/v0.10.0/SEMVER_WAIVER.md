@@ -42,10 +42,11 @@ must pass or have an explicit release-manager waiver"——以下逐项给出 wa
   外部联动；b) 脚本执行移交部署周边工具链。兼容性：`Config` 未用 `deny_unknown_fields`，遗留 TOML
   中的 `[renewal.hooks]` 段仍可解析并被忽略（提交说明，`tests/email_notification_contract.rs` 验证）。
 
-### 7. feature_missing — `metrics`、`cli` feature 删除（移除）
+### 7. feature_missing — `metrics`、`cli`、`ring-crypto` feature 删除（移除）
 - 提交 `9169ac7 "chore(features): remove no-op metrics and cli feature shells"`；CHANGELOG Removed。
 - 理由：两个 feature 均不 gate 任何代码（`prometheus`/`clap` 是无条件依赖），开启与否产物完全相同。
   CHANGELOG 已按 0.x 语义记录为 minor 级变更；使用方直接删掉 flag 即可。waiver 无风险。
+- `ring-crypto` 的使用方可启用默认 feature，或显式用 `aws-lc-rs` 代替原 flag。加密存储继续使用 AES-256-GCM，已有记录可按同一格式读取。
 
 ### 8. enum_variant_added — 穷举枚举新增变体（字段新增类）
 - `ChallengeType::DnsAccount01`（`e6c791e`）/`DnsPersist01`（`90b0641`）：v0.9.0 **T05 challenge 生命周期**
