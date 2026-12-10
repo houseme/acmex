@@ -13,18 +13,20 @@ jobs:
   check:
     name: rust-check
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     strategy:
       fail-fast: true
       matrix:
-        rustc: [ nightly, stable ] # MSVR and current stable rustc
+        rustc: [stable, nightly]
     steps:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@master
         with:
           toolchain: ${{ matrix.rustc }}
-      - name: Run cargo check
-        run: cargo check --all-features
+      - name: Check all features
+        run: cargo check --locked --all-features
+      - name: Check without default features
+        run: cargo check --locked --no-default-features
   rust_fmt_check:
     name: rust-fmt
     runs-on: ubuntu-latest

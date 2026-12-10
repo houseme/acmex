@@ -3,7 +3,7 @@
 [![Crates.io](https://img.shields.io/crates/v/acmex.svg)](https://crates.io/crates/acmex)
 [![Documentation](https://docs.rs/acmex/badge.svg)](https://docs.rs/acmex)
 [![License](https://img.shields.io/badge/license-MIT%2FApache--2.0-blue.svg)](LICENSE-APACHE)
-[![Rust Version](https://img.shields.io/badge/rust-1.92+-orange.svg)](https://www.rust-lang.org/)
+[![Rust](https://img.shields.io/badge/rust-stable-orange.svg)](https://www.rust-lang.org/)
 
 **AcmeX** is a modular, enterprise-grade ACME v2 (RFC 8555) client and server ecosystem written in Rust. It is designed
 for high performance, reliability, and extensibility, supporting various DNS providers, storage backends, and
@@ -57,7 +57,7 @@ features = ["dns-cloudflare", "redis"]
 
 Available features:
 
-- **Crypto**: `aws-lc-rs` (default), `ring-crypto`
+- **Crypto**: `aws-lc-rs` (enabled by default)
 - **Storage**: `redis`
 - **DNS Providers**: `dns-cloudflare`, `dns-route53`, `dns-alibaba`, `dns-azure`, `dns-google`, `dns-huawei`,
   `dns-tencent`, etc.
@@ -195,7 +195,7 @@ ACME client rather than stacking on it. See
 
 ### Prerequisites
 
-- Rust 1.92+
+- Current stable Rust. CI also checks the nightly toolchain.
 - Docker (for Redis testing)
 
 ### Building

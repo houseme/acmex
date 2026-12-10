@@ -365,29 +365,11 @@ fn verify_ecdsa_signature(
         let key = aws_lc_rs::signature::UnparsedPublicKey::new(algorithm, public_key);
         Ok(key.verify(tbs, signature_der).is_ok())
     }
-    #[cfg(all(feature = "ring-crypto", not(feature = "aws-lc-rs")))]
-    {
-        let algorithm: &ring::signature::EcdsaVerificationAlgorithm =
-            if signature_oid.ends_with(".3.2") {
-                &ring::signature::ECDSA_P256_SHA256_ASN1
-            } else if signature_oid.ends_with(".3.3") {
-                &ring::signature::ECDSA_P384_SHA384_ASN1
-            } else {
-                // ring 0.17 does not expose an ASN.1 P-521 verifier.
-                return Err(AcmeError::certificate(
-                    "ECDSA P-521 certificate signature verification is not supported by the \
-                     `ring-crypto` backend",
-                ));
-            };
-        let key = ring::signature::UnparsedPublicKey::new(algorithm, public_key);
-        return Ok(key.verify(tbs, signature_der).is_ok());
-    }
-    #[cfg(not(any(feature = "aws-lc-rs", feature = "ring-crypto")))]
+    #[cfg(not(feature = "aws-lc-rs"))]
     {
         let _ = (tbs, public_key, signature_der, signature_oid);
         Err(AcmeError::certificate(
-            "ECDSA certificate signature verification requires the `aws-lc-rs` or \
-             `ring-crypto` feature",
+            "ECDSA certificate signature verification requires the `aws-lc-rs` feature",
         ))
     }
 }

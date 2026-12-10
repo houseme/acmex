@@ -59,7 +59,7 @@ All API errors must be converted to `ProblemDetails` using `AcmeError::to_proble
 
 ### 3. Feature Gating
 AcmeX uses extensive feature flags to keep the binary lean:
-- **Crypto**: `aws-lc-rs` (default) or `ring`.
+- **Crypto**: `aws-lc-rs` (enabled by default).
 - **Storage**: `redis` is optional.
 - **DNS Providers**: Each provider (e.g., `dns-cloudflare`, `dns-route53`) is gated.
 

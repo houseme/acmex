@@ -12,7 +12,7 @@ pub struct EncryptedStorage<B: StorageBackend> {
     backend: B,
     /// The 32-byte symmetric key used for encryption and decryption.
     #[cfg_attr(
-        all(not(feature = "aws-lc-rs"), not(feature = "ring-crypto")),
+        not(feature = "aws-lc-rs"),
         expect(
             dead_code,
             reason = "stored for crypto-enabled builds; no-crypto builds reject encryption calls"
@@ -57,33 +57,11 @@ impl<B: StorageBackend> EncryptedStorage<B> {
             Ok(out)
         }
 
-        #[cfg(all(not(feature = "aws-lc-rs"), feature = "ring-crypto"))]
-        {
-            use rand::Rng;
-            use ring::aead::{AES_256_GCM, Aad, LessSafeKey, Nonce, UnboundKey};
-
-            let unbound = UnboundKey::new(&AES_256_GCM, &self.key)
-                .map_err(|_| AcmeError::crypto("Invalid encryption key"))?;
-            let key = LessSafeKey::new(unbound);
-
-            let mut nonce_bytes = [0u8; 12];
-            rand::rng().fill_bytes(&mut nonce_bytes);
-            let nonce = Nonce::assume_unique_for_key(nonce_bytes);
-
-            let mut in_out = plaintext.to_vec();
-            key.seal_in_place_append_tag(nonce, Aad::empty(), &mut in_out)
-                .map_err(|_| AcmeError::crypto("Encryption failed"))?;
-
-            let mut out = nonce_bytes.to_vec();
-            out.extend_from_slice(&in_out);
-            Ok(out)
-        }
-
-        #[cfg(all(not(feature = "aws-lc-rs"), not(feature = "ring-crypto")))]
+        #[cfg(not(feature = "aws-lc-rs"))]
         {
             tracing::error!("No cryptographic backend enabled for EncryptedStorage");
             Err(AcmeError::configuration(
-                "No crypto backend enabled (aws-lc-rs or ring-crypto)".to_string(),
+                "Encrypted storage requires the `aws-lc-rs` feature",
             ))
         }
     }
@@ -118,31 +96,10 @@ impl<B: StorageBackend> EncryptedStorage<B> {
             Ok(plaintext.to_vec())
         }
 
-        #[cfg(all(not(feature = "aws-lc-rs"), feature = "ring-crypto"))]
-        {
-            use rand::Rng;
-            use ring::aead::{AES_256_GCM, Aad, LessSafeKey, Nonce, UnboundKey};
-
-            let (nonce_bytes, data) = ciphertext.split_at(12);
-            tracing::debug!("Decrypting data ({} bytes)", data.len());
-
-            let unbound = UnboundKey::new(&AES_256_GCM, &self.key)
-                .map_err(|_| AcmeError::crypto("Invalid encryption key"))?;
-            let key = LessSafeKey::new(unbound);
-
-            let nonce = Nonce::assume_unique_for_key(nonce_bytes.try_into().unwrap());
-            let mut in_out = data.to_vec();
-            let plaintext = key
-                .open_in_place(nonce, Aad::empty(), &mut in_out)
-                .map_err(|_| AcmeError::crypto("Decryption failed"))?;
-
-            Ok(plaintext.to_vec())
-        }
-
-        #[cfg(all(not(feature = "aws-lc-rs"), not(feature = "ring-crypto")))]
+        #[cfg(not(feature = "aws-lc-rs"))]
         {
             Err(AcmeError::configuration(
-                "No crypto backend enabled (aws-lc-rs or ring-crypto)".to_string(),
+                "Encrypted storage requires the `aws-lc-rs` feature",
             ))
         }
     }
@@ -173,5 +130,25 @@ impl<B: StorageBackend> StorageBackend for EncryptedStorage<B> {
     /// Lists keys from the underlying backend.
     async fn list(&self, prefix: &str) -> Result<Vec<String>> {
         self.backend.list(prefix).await
+    }
+}
+
+#[cfg(all(test, feature = "aws-lc-rs"))]
+mod tests {
+    use super::*;
+    use crate::storage::MemoryStorage;
+
+    #[test]
+    fn decrypts_legacy_aes_gcm_record() {
+        let storage = EncryptedStorage::new(MemoryStorage::new(), [0; 32]);
+        // Nonce, ciphertext, and tag for a zero key and 16 zero plaintext bytes.
+        let record = hex::decode(concat!(
+            "000000000000000000000000",
+            "cea7403d4d606b6e074ec5d3baf39d18",
+            "d0d1c8a799996bf0265b98b5d48ab919",
+        ))
+        .unwrap();
+
+        assert_eq!(storage.decrypt(&record).unwrap(), [0; 16]);
     }
 }

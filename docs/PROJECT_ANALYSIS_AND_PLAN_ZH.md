@@ -208,7 +208,7 @@ Certificate Sink（File / HTTP Agent / 未来 K8s、Vault、LB）
 15. **`docs/` 有 80+ 份历史完成度报告**，与真实现状混杂（UNIMPLEMENTED_FEATURES.md 已标注过时但仍在）；`verify_build.sh` 是硬编码他人路径的 v0.4 遗留物。
 16. **examples 全部停留在 v0.8 旧 API**：无 durable workflow / `/api/v1` / CLI 新命令示例；`dns_01_challenge.rs` 缺 `required-features` 声明。
 17. **空壳 feature**：`metrics`、`cli` feature 在源码中 0 处 cfg gating（纯安慰剂）；`google-ca`/`zerossl-ca` 仅常量级。文档门禁强制"每个 feature 被记录"，但"被记录"≠"有实现差异"。
-18. 小项：README badge "rust 1.92+" 与 `rust-version = "1.97.1"` 不一致；legacy order 响应 `domains` 恒空；`renewals_total`/`certs_managed` 指标新链路无写入点；`EventType`（13 种）与 outbox 事件字符串是两套并行体系。
+18. 小项：legacy order 响应 `domains` 恒空；`renewals_total`/`certs_managed` 指标新链路无写入点；`EventType`（13 种）与 outbox 事件字符串是两套并行体系。
 
 ---
 
