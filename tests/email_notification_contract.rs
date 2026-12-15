@@ -304,8 +304,11 @@ fn self_signed_tls() -> (tokio_rustls::TlsAcceptor, PathBuf) {
         )));
     let cert = params.self_signed(&key_pair).unwrap();
     let ca_pem = unique_temp_file_with("ca.pem", cert.pem().as_bytes());
+    let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
     let acceptor = tokio_rustls::TlsAcceptor::from(Arc::new(
-        rustls::ServerConfig::builder()
+        rustls::ServerConfig::builder_with_provider(provider)
+            .with_safe_default_protocol_versions()
+            .expect("configure test SMTP server TLS protocols")
             .with_no_client_auth()
             .with_single_cert(
                 vec![rustls::pki_types::CertificateDer::from(cert.der().to_vec())],
