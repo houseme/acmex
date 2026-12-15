@@ -1007,7 +1007,10 @@ mod tests {
     }
 
     fn test_connector(alpn_protocols: Vec<Vec<u8>>) -> tokio_rustls::TlsConnector {
-        let mut config = rustls::ClientConfig::builder()
+        let provider = Arc::new(aws_lc_rs::default_provider());
+        let mut config = rustls::ClientConfig::builder_with_provider(provider)
+            .with_safe_default_protocol_versions()
+            .expect("configure test client TLS protocols")
             .dangerous()
             .with_custom_certificate_verifier(Arc::new(AcceptAnyServerCert))
             .with_no_client_auth();
