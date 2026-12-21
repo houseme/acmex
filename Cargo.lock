@@ -375,9 +375,9 @@ dependencies = [
 
 [[package]]
 name = "aws-sdk-route53"
-version = "1.142.0"
+version = "1.143.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "41d4962dd572b19c61472ec6f47f78b99daf6687312520816244b7fd9b655c40"
+checksum = "e8b90a5c9a24b6aa9fc94862a7771ff1dcdd8da446fe1b41ad9a320d463aae96"
 dependencies = [
  "arc-swap",
  "aws-credential-types",
