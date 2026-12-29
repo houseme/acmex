@@ -49,6 +49,8 @@ jobs:
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:
           toolchain: stable
+      - name: Install cargo-semver-checks
+        run: cargo install --locked cargo-semver-checks@0.52.0
       - name: Public API semver check
         run: scripts/run_semver_check.sh
 
